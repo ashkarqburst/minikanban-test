@@ -1,5 +1,6 @@
 ---
-inclusion: manual
+name: crud-feature-generator
+description: Generates a complete CRUD feature (SQLAlchemy model, Pydantic schemas, FastAPI router, pytest tests, docs) for a new MiniKanban domain resource. Use when adding a resource like Comment or Label that needs standard create, read, update, delete endpoints.
 ---
 
 # CRUD Feature Generator
