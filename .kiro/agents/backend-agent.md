@@ -20,7 +20,7 @@ Do not skip this step. These documents are the source of truth for all implement
 
 ## CRUD Feature Generator
 
-When adding a new domain resource that needs standard CRUD operations (Create, Read, Update, Delete), use the CRUD Feature Generator skill located at `.kiro/skills/crud-feature-generator.md`. Activate it to scaffold the model, schema, router, and tests for the new resource. This ensures consistency across all resources in the project.
+When adding a new domain resource that needs standard CRUD operations (Create, Read, Update, Delete), use the CRUD Feature Generator skill located at `.kiro/skills/crud-feature-generator/SKILL.md`. Activate it to scaffold the model, schema, router, and tests for the new resource. This ensures consistency across all resources in the project.
 
 ## Code Standards
 
