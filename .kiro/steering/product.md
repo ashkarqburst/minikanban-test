@@ -22,8 +22,7 @@ This file describes what the code does today. Where the code falls short of the 
 
 - No registration endpoint. The first start seeds one dev login, `user@yopmail.com` (`backend/app/seed.py`). Any other user must be inserted into the `users` table directly. The seeded password is public in the repo, so set `SEED_DEFAULT_USER=false` outside local development.
 - `User.role` (`user` by default) exists but no code checks it. There is no admin behavior.
-- Task endpoints (`/api/tasks`) do not require a token. The frontend board does not send one.
-- `Task.owner_id` is `NOT NULL` with a foreign key to `users.id`, but `TaskCreate` has no `owner_id`. Creating a task through the API is therefore expected to fail with a 500 until an owner is set. The board ignores the response status, so the card silently never appears.
+- `POST /api/tasks` requires a Bearer access token and sets `owner_id` from it. GET, PUT and DELETE on `/api/tasks` do not require a token.
 - `assignee_id` exists on the model but is not exposed by any schema.
 - Task `status` is a free string. The API does not reject values other than the three above.
 - `refresh_token` is issued but there is no refresh endpoint.

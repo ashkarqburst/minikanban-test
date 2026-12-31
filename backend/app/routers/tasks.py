@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from ..auth.dependencies import get_current_user
 from ..database import get_db
 from ..exceptions import AppException
-from ..models import Task
+from ..models import Task, User
 from ..schemas import TaskCreate, TaskUpdate, TaskResponse
 
 router = APIRouter(prefix="/api/tasks", tags=["tasks"])
@@ -15,8 +16,12 @@ def get_tasks(db: Session = Depends(get_db)):
 
 
 @router.post("", response_model=TaskResponse, status_code=201)
-def create_task(task: TaskCreate, db: Session = Depends(get_db)):
-    db_task = Task(**task.model_dump())
+def create_task(
+    task: TaskCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    db_task = Task(**task.model_dump(), owner_id=current_user.id)
     db.add(db_task)
     db.commit()
     db.refresh(db_task)

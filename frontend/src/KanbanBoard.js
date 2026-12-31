@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 
+import { getAccessToken } from "./utils/tokenStorage";
+
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
 function App() {
@@ -32,11 +34,20 @@ function App() {
     if (!title.trim()) return;
 
     try {
-      await fetch(`${API_URL}/api/tasks`, {
+      const res = await fetch(`${API_URL}/api/tasks`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(getAccessToken()
+            ? { Authorization: `Bearer ${getAccessToken()}` }
+            : {}),
+        },
         body: JSON.stringify({ title, description, status: "todo" }),
       });
+      if (!res.ok) {
+        console.error("Failed to create task:", res.status);
+        return;
+      }
       setTitle("");
       setDescription("");
       fetchTasks();
