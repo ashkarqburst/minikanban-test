@@ -8,7 +8,7 @@ Reference with `#pr-rules` when preparing or reviewing a pull request.
 
 ## Before opening
 
-- Branch from the current `main`. Name it `<type>/<short-description>` or `<type>/<JIRA-KEY>-<short-description>` (types: `feat`, `fix`, `chore`, `docs`, `test`, `refactor`).
+- Branch from the current `main`. Name it `feature/<ticket-id or short-name>`, for example `feature/KAN-12` or `feature/task-delete-confirmation`. Use `feature/` for every change, including bug fixes.
 - Commit messages follow `<type>: <short description>` (for example `feat: add task delete confirmation`).
 - `python -m pytest tests -q` (in `backend/`) and `npx playwright test` (in `e2e/`) pass. State in the PR what you ran and what you could not run.
 - One concern per PR. Do not mix refactors with behavior changes.
