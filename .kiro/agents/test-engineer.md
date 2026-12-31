@@ -33,6 +33,7 @@ Follow `.kiro/steering/testing.md`. Key points:
 - Backend unit tests live in `backend/tests/`, run from `backend/` with `python -m pytest tests -q`. They must not need a database. In Kiro Web the repo is a subfolder of the workspace: `cd` into it first (the workflow gives you `repo_dir`).
 - Playwright tests live in `e2e/tests/`, run from `e2e/` with `npx playwright test`. The config starts the backend and frontend itself and falls back to a temporary SQLite database when PostgreSQL is not reachable, so Docker is not needed. Set `E2E_DB=postgres` to forbid the fallback. Use the helpers in `e2e/support/board.ts`, unique `e2e-` task titles, role and label locators, and web-first assertions. No fixed sleeps.
 - Credentials come from `E2E_USER_EMAIL` and `E2E_USER_PASSWORD`. Never write a credential into a file or print one.
+- Never run `npx playwright install` in Kiro Web: the download is blocked and `apt-get` is missing. The config uses the sandbox's headless Chrome; if a browser will not launch, run `node support/check-browser.js` in `e2e/` and report its output.
 - Never skip, delete or weaken a test to make a run pass.
 
 ## Workflow

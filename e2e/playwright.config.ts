@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import path from 'path';
+import { resolveBrowser } from './support/browser';
 import { prepareDatabase } from './support/database';
 import { AUTH_FILE } from './support/paths';
 
@@ -15,6 +16,13 @@ const webPort = new URL(baseURL).port || '3000';
 // Sets DATABASE_URL to a temporary SQLite file when PostgreSQL is not reachable (see support/database.ts).
 prepareDatabase(apiURL);
 
+// Playwright's own Chromium when installed, otherwise the Chrome already on the machine (see support/browser.js).
+const browser = resolveBrowser();
+if (!process.env.E2E_BROWSER_LOGGED) {
+  process.env.E2E_BROWSER_LOGGED = '1';
+  console.log('[e2e] Browser: ' + browser.description);
+}
+
 export default defineConfig({
   testDir: './tests',
   globalSetup: './support/global-setup.ts',
@@ -26,6 +34,7 @@ export default defineConfig({
   reporter: isCI ? [['list'], ['html', { open: 'never' }]] : [['list']],
   use: {
     baseURL,
+    launchOptions: browser.launchOptions,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
