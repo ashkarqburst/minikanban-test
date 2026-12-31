@@ -10,7 +10,7 @@ fileMatchPattern: ["backend/tests/**", "e2e/**", "**/*.spec.ts", "**/*.test.*", 
 | Layer | Tool | Location | Needs |
 |-------|------|----------|-------|
 | Backend unit | pytest | `backend/tests/` | No database. Import only modules that do not open a connection (for example `app.auth.utils`). |
-| End to end | Playwright (`@playwright/test`, Chromium) | `e2e/tests/` | PostgreSQL, backend on :8000, frontend on :3000 |
+| End to end | Playwright (`@playwright/test`, Chromium) | `e2e/tests/` | Nothing to start by hand. The config starts the backend (:8000) and frontend (:3000) and uses a temporary SQLite database when PostgreSQL is not reachable. |
 
 There are no frontend unit tests and no backend API tests yet. `create_all` runs when `app.main` is imported, so importing it requires a reachable database. Keep unit tests away from `app.main` unless a database is available.
 
@@ -25,7 +25,9 @@ There are no frontend unit tests and no backend API tests yet. `create_all` runs
 
 - Config: `e2e/playwright.config.ts`. It starts the backend and frontend itself and reuses them if they are already running (not in CI).
 - A `setup` project logs in once and saves `e2e/.auth/user.json`. The `chromium` project reuses it. Tests that need a logged-out browser reset storage with `test.use({ storageState: { cookies: [], origins: [] } })`.
-- The test user is created by `e2e/support/seed_user.py` from `E2E_USER_EMAIL` and `E2E_USER_PASSWORD`. Never hard-code credentials in specs.
+- Database (`e2e/support/database.ts`), chosen once per run: an API already running at `E2E_API_URL` is reused as is; otherwise `DATABASE_URL` is used if a PostgreSQL accepts it; otherwise a throwaway SQLite file is used. SQLite is not PostgreSQL, so it is good enough for UI behavior but not for database-specific checks. `E2E_DB=sqlite` or `E2E_DB=postgres` forces a mode. CI (`CI` is set) never falls back.
+- Login: if `E2E_USER_EMAIL` and `E2E_USER_PASSWORD` are both set, `e2e/support/seed_user.py` creates that user. If neither is set, the tests use the login the backend seeds itself (`backend/app/seed.py`). Never hard-code credentials in specs.
+- Kiro Web: the repo is a subfolder of the workspace, so `cd` into it before running commands. The `deliver-change` workflow installs dependencies and the Chromium browser in its `setup` step.
 - The board is shared by all users and tests. Give every task a unique title through `uniqueTitle()` in `e2e/support/board.ts` (prefix `e2e-`). The `cleanup` fixture deletes leftover `e2e-` tasks through the API.
 - Locate by role and label first: `getByRole('button', { name: 'Add Task' })`, `getByLabel('Task title')`. Columns have no test ids, so use `boardColumn(page, 'To Do')` from the helper file.
 - Do not use fixed sleeps. Rely on web-first assertions (`expect(locator).toBeVisible()`).

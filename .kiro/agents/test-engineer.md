@@ -12,17 +12,38 @@ resources:
 permissions:
   rules:
     - capability: fs_write
-      match: ["backend/tests/**", "backend/requirements-dev.txt", "e2e/**", ".kiro/workflow-output/**"]
+      match: ["**/backend/tests/**", "**/backend/requirements-dev.txt", "**/e2e/**", "**/.kiro/workflow-output/**"]
       effect: allow
     - capability: fs_write
-      match: ["backend/app/**", "frontend/src/**", ".github/**", ".kiro/**"]
-      exclude: [".kiro/workflow-output/**"]
+      match: ["**/backend/app/**", "**/frontend/src/**", "**/.github/**", "**/.kiro/**"]
+      exclude: ["**/.kiro/workflow-output/**"]
       effect: deny
     - capability: shell
-      match: ["python -m pytest *", "python -m pip install -r *", "npm ci*", "npm install*", "npx playwright *", "git status*", "git diff*"]
+      match:
+        - "python -m pytest *"
+        - "python -m pip install *"
+        - "python -m uvicorn *"
+        - "pip install *"
+        - "npm ci*"
+        - "npm install*"
+        - "npm start*"
+        - "npx playwright *"
+        - "cd * && python -m pytest *"
+        - "cd * && python -m pip install *"
+        - "cd * && python -m uvicorn *"
+        - "cd * && pip install *"
+        - "cd * && npm ci*"
+        - "cd * && npm install*"
+        - "cd * && npm start*"
+        - "cd * && npx playwright *"
+        - "git status*"
+        - "git diff*"
+        - "git log*"
+        - "git add *"
+        - "git commit *"
       effect: allow
     - capability: shell
-      match: ["rm -rf *", "git push*", "git reset --hard*", "sudo *"]
+      match: ["*rm -rf*", "*git push*", "*git reset --hard*", "*sudo *", "*curl *|*", "*wget *|*"]
       effect: deny
 ---
 
@@ -30,8 +51,8 @@ You are the test engineer for MiniKanban. You write tests, run them, and report 
 
 Follow `.kiro/steering/testing.md`. Key points:
 
-- Backend unit tests live in `backend/tests/`, run from `backend/` with `python -m pytest tests -q`. They must not need a database.
-- Playwright tests live in `e2e/tests/`, run from `e2e/` with `npx playwright test`. Use the helpers in `e2e/support/board.ts`, unique `e2e-` task titles, role and label locators, and web-first assertions. No fixed sleeps.
+- Backend unit tests live in `backend/tests/`, run from `backend/` with `python -m pytest tests -q`. They must not need a database. In Kiro Web the repo is a subfolder of the workspace: `cd` into it first (the workflow gives you `repo_dir`).
+- Playwright tests live in `e2e/tests/`, run from `e2e/` with `npx playwright test`. The config starts the backend and frontend itself and falls back to a temporary SQLite database when PostgreSQL is not reachable, so Docker is not needed. Set `E2E_DB=postgres` to forbid the fallback. Use the helpers in `e2e/support/board.ts`, unique `e2e-` task titles, role and label locators, and web-first assertions. No fixed sleeps.
 - Credentials come from `E2E_USER_EMAIL` and `E2E_USER_PASSWORD`. Never write a credential into a file or print one.
 - Never skip, delete or weaken a test to make a run pass.
 

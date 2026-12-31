@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import path from 'path';
+import { prepareDatabase } from './support/database';
 import { AUTH_FILE } from './support/paths';
 
 const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:3000';
@@ -7,6 +8,12 @@ const apiURL = process.env.E2E_API_URL ?? 'http://localhost:8000';
 const backendDir = path.resolve(__dirname, '../backend');
 const frontendDir = path.resolve(__dirname, '../frontend');
 const isCI = !!process.env.CI;
+const python = process.env.PYTHON ?? 'python';
+const apiPort = new URL(apiURL).port || '8000';
+const webPort = new URL(baseURL).port || '3000';
+
+// Sets DATABASE_URL to a temporary SQLite file when PostgreSQL is not reachable (see support/database.ts).
+prepareDatabase(apiURL);
 
 export default defineConfig({
   testDir: './tests',
@@ -32,10 +39,10 @@ export default defineConfig({
     },
   ],
   // Reuses servers that are already running (for example `docker compose up`).
-  // Requires DATABASE_URL to point at a reachable PostgreSQL when it has to start the backend.
+  // When it has to start the backend it uses DATABASE_URL, or a temporary SQLite file if PostgreSQL is not reachable.
   webServer: [
     {
-      command: 'python -m uvicorn app.main:app --port 8000',
+      command: `${python} -m uvicorn app.main:app --port ${apiPort}`,
       cwd: backendDir,
       url: `${apiURL}/api/health`,
       reuseExistingServer: !isCI,
@@ -49,7 +56,7 @@ export default defineConfig({
       timeout: 180_000,
       env: {
         BROWSER: 'none',
-        PORT: '3000',
+        PORT: webPort,
         REACT_APP_API_URL: apiURL,
       },
     },
