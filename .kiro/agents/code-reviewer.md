@@ -12,6 +12,9 @@ resources:
   - file://.kiro/steering/pr-rules.md
 permissions:
   rules:
+    - capability: fs_read
+      match: ["**"]
+      effect: allow
     - capability: fs_write
       match: ["**"]
       effect: deny
