@@ -39,7 +39,7 @@ The frontend (`authApi.ts`) still reads `detail`, which the API no longer sends,
 ## Authentication
 
 - Login validates the email format and a password of 8 to 128 characters, then returns JWTs (HS256). Access tokens last 30 minutes. Refresh tokens last 7 days and carry `type: "refresh"`.
-- Not implemented: registration, a token refresh endpoint, a `get_current_user` dependency, and any role check. `/api/tasks` is currently open.
+- Not implemented: registration, a token refresh endpoint, and any role check. `get_current_user` (`auth/dependencies.py`) protects `POST /api/tasks` only; GET, PUT and DELETE on `/api/tasks` are still open.
 - When protecting routes, add a `get_current_user` dependency that reads `Authorization: Bearer <token>`, and return 401 for a missing or invalid token and 403 for a missing role.
 
 ## Pagination (future)
