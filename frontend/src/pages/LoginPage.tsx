@@ -64,11 +64,10 @@ function LoginPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-gray-900 px-4">
       <div className="w-full max-w-[400px]">
+        <h1 className="text-2xl font-bold text-center text-white mb-6">Log In</h1>
         <form onSubmit={handleSubmit} noValidate className="bg-white shadow-md rounded-lg p-8 space-y-6">
-          <h1 className="text-2xl font-bold text-center text-gray-900">Log In</h1>
-
           {error && (
             <div
               role="alert"
